@@ -6,3 +6,45 @@
 
 .board-card svg .halo{filter:blur(2px)}#colorMarkers{position:absolute;inset:0;overflow:hidden;pointer-events:none}.color-marker{position:absolute;height:7px;border-radius:2px;background:var(--swatch);box-shadow:inset 0 0 0 1px #71809b55;pointer-events:auto;opacity:.85;padding:0}.color-marker:hover{height:10px;opacity:1}.toolbar-color-swatch{width:19px;height:19px;background:#2563eb;border:3px solid var(--panel);border-radius:4px;box-shadow:0 0 0 1px var(--border)}.color-picker[hidden]{display:none}.color-picker{position:fixed;z-index:80;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 45px #07142b2b;width:242px;padding:14px}.color-picker-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px}.color-picker-header .icon-button{width:25px;height:25px;font-size:16px}.color-inputs{display:flex;gap:9px}.color-inputs input{height:38px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:5px;min-width:0}.color-inputs input[type=color]{width:48px;padding:3px;cursor:pointer}.color-inputs input[type=text],#colorHex{flex:1;width:100%;font:14px "JetBrains Mono",Consolas,monospace;padding:0 9px}#colorHex[aria-invalid=true]{border-color:#ef4444}.color-palette{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}.color-palette button{height:28px;border-radius:5px;border:1px solid #75819844}.color-picker>.button{width:100%;font-size:14px}.editor-toolbar>div{gap:6px}@media(max-width:480px){.editor-toolbar select{max-width:130px}.editor-toolbar{padding-left:12px;padding-right:8px}}
 
+
+.help-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.help-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 65px;
+    padding: 10px;
+    border: 1px solid #80808040;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.help-icon:hover {
+    background: #2563eb15;
+    border-color: #2563eb;
+    transform: translateY(-2px);
+}
+
+.help-icon code {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#modalBody h3 {
+    margin: 24px 0 12px;
+}
+
+#modalBody h4 {
+    margin: 16px 0 8px;
+}

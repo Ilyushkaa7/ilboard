@@ -322,21 +322,145 @@ $('#file').onchange = e => { const file = e.target.files[0]; e.target.value = ''
 $('#editor').addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
 $('#editor').addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); importFile(e.dataTransfer.files[0]); } });
 $('#closeModal').onclick = () => $('#modal').close(); $('#modal').onclick = e => { if (e.target === $('#modal')) $('#modal').close(); };
-$('#api').onclick = () => modal('Python · ilboard', `<pre>from ilboard import Board, sleep\n\nmain = Board("main", size=10)\nmain.text("А", "#2563eb")\nsleep(1)</pre><table><tbody>${[
-  ['Board("имя", size=10)', 'Создать плату или обратиться к существующей. До 4 плат; размер 5–20.'],
-  ['main.pixel(x, y, color)', 'Цвет светодиода. Координаты от 0.'],
-  ['main.fill(color) / main.clear()', 'Залить матрицу / погасить светодиоды.'],
-  ['main.text("А") / main.number(42)', 'Буквы и цифры. Русский и английский алфавиты.'],
-  ['main.scroll("ПРИВЕТ")', 'Бегущая строка. speed=0.09 задаёт паузу между кадрами.'],
-  ['main.show(["010", "111", "010"])', 'Рисунок: 1 — включено, 0 — выключено.'],
-  ['main.color("blue")', 'Цвет следующих команд. HEX, имя или (R, G, B).'],
-  ['main.brightness(80)', 'Яркость: 0–100.'],
-  ['main.button("A")', 'Нажата ли кнопка A или B.'],
-  ['main.light()', 'Датчик света: 0–100.'],
-  ['main.temperature()', 'Температура в градусах.'],
-  ['main.distance()', 'Расстояние в сантиметрах.'],
-  ['sleep(1)', 'Пауза в секундах.']
-].map(([code, description]) => `<tr><td><code>${esc(code)}</code></td><td>${description}</td></tr>`).join('')}</tbody></table>`);
+
+$('#api').onclick = () => {
+    const commands = [
+        ['Board("main", size=10)', 'Создать плату'],
+        ['main.text("А", "red")', 'Показать букву'],
+        ['main.number(5, "blue")', 'Показать число'],
+        ['main.scroll("Привет")', 'Бегущая строка'],
+        ['main.fill("green")', 'Закрасить всю плату'],
+        ['main.clear()', 'Очистить плату'],
+        ['sleep(1)', 'Пауза на 1 секунду'],
+        ['main.pixel(2, 3, "red")', 'Закрасить клетку'],
+        ['main.color("blue")', 'Выбрать цвет'],
+        ['main.brightness(50)', 'Изменить яркость'],
+        ['main.icon("heart", "red")', 'Показать иконку'],
+        ['main.icon("heart", "red", scale=2)', 'Увеличить иконку']
+    ];
+
+    const groups = {
+        'Эмоции': {
+            heart: 'Сердце',
+            smile: 'Улыбка',
+            sad: 'Грусть'
+        },
+        'Человечки': {
+            standing: 'Стоит',
+            walking1: 'Идёт — кадр 1',
+            walking2: 'Идёт — кадр 2',
+            running: 'Бежит',
+            jumping: 'Прыгает',
+            sitting: 'Сидит',
+            waving: 'Машет рукой',
+            dance: 'Танцует'
+        },
+        'Символы': {
+            check: 'Галочка',
+            cross: 'Крестик',
+            square: 'Квадрат',
+            star: 'Звезда',
+            plus: 'Плюс',
+            minus: 'Минус',
+            not_equal: 'Не равно',
+            percent: 'Процент',
+            slash: 'Дробь'
+        },
+        'Стрелки': {
+            arrow_up: 'Вверх',
+            arrow_down: 'Вниз',
+            arrow_left: 'Влево',
+            arrow_right: 'Вправо'
+        },
+        'Предметы': {
+            home: 'Дом',
+            search: 'Поиск',
+            settings: 'Настройки',
+            user: 'Пользователь',
+            users: 'Люди',
+            mail: 'Письмо',
+            phone: 'Телефон',
+            camera: 'Камера',
+            image: 'Картинка',
+            music: 'Музыка',
+            lock: 'Замок',
+            unlock: 'Открытый замок',
+            trash: 'Корзина',
+            edit: 'Карандаш',
+            save: 'Сохранение',
+            bell: 'Колокольчик',
+            location: 'Местоположение',
+            calendar: 'Календарь',
+            clock: 'Часы'
+        },
+        'Управление': {
+            play: 'Запуск',
+            pause: 'Пауза',
+            stop: 'Стоп',
+            download: 'Скачивание',
+            upload: 'Загрузка',
+            refresh: 'Обновление',
+            info: 'Информация',
+            warning: 'Внимание',
+            question: 'Вопрос',
+            wifi: 'Wi-Fi',
+            battery: 'Батарея'
+        }
+    };
+
+    const sensors = [
+        ['main.button("A")', 'Проверить кнопку A'],
+        ['main.button("B")', 'Проверить кнопку B'],
+        ['main.light()', 'Уровень света'],
+        ['main.temperature()', 'Температура'],
+        ['main.distance()', 'Расстояние']
+    ];
+
+    const table = rows => `
+        <table>
+            <tbody>
+                ${rows.map(([code, description]) => `
+                    <tr>
+                        <td><code>${esc(code)}</code></td>
+                        <td>${description}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+
+    modal('Справочник ilboard', `
+        <h3>Основные команды</h3>
+        ${table(commands)}
+
+        <h3>Готовые иконки</h3>
+        <p>Выбери название иконки и её цвет.</p>
+
+        ${Object.entries(groups).map(([title, icons]) => `
+            <h4>${title}</h4>
+            <div class="help-icons">
+                ${Object.entries(icons).map(([name, label]) => `
+                    <button class="help-icon" data-icon="${name}">
+                        <strong>${label}</strong>
+                        <code>${name}</code>
+                    </button>
+                `).join('')}
+            </div>
+        `).join('')}
+
+        <h3>Кнопки и датчики</h3>
+        ${table(sensors)}
+    `);
+
+    $('#modalBody').querySelectorAll('[data-icon]').forEach(button => {
+        button.onclick = () => {
+            const command = `main.icon("${button.dataset.icon}", "red")`;
+            navigator.clipboard.writeText(command).then(() => {
+                button.querySelector('strong').textContent = 'Скопировано!';
+            });
+        };
+    });
+};
 try {
   const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
   if (data && Array.isArray(data.boards) && data.boards.length >= 1 && data.boards.length <= 4 && typeof data.code === 'string') {
