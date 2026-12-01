@@ -173,23 +173,24 @@ while True:
     main.pixel(cursor, main.size - 2, "#2563eb")
     sleep(0.03)
 ''',
-'11_multiple_boards': '''
+'11_modes': '''
 from ilboard import Board, sleep
 
 main = Board("main", size=10)
-temperature = Board("board2", size=10)
-light = Board("board3", size=10)
-alarm = Board("display", size=10)
+mode = 0
+was_a = False
 
 while True:
-    temperature.number(round(temperature.temperature()), "#f97316")
-    light.number(round(light.light()), "#2563eb")
-    if alarm.distance() < 25:
-        alarm.text("!", "#ef4444")
-        main.text("!", "#ef4444")
+    a = main.button("A")
+    if a and not was_a:
+        mode = (mode + 1) % 3
+    was_a = a
+    if mode == 0:
+        main.number(round(main.temperature()), "Burgundy")
+    elif mode == 1:
+        main.number(round(main.light()), "#f59e0b")
     else:
-        alarm.text("О", "#22c55e")
-        main.text("♥", "#22c55e")
+        main.number(round(main.distance()), "#2563eb")
     sleep(0.1)
 ''',
 '12_final_project': '''
@@ -198,14 +199,14 @@ import random
 import time
 
 main = Board("main", size=10)
-scoreboard = Board("board2", size=10)
 score = 0
 
 # Игра на реакцию. Нажми ту кнопку, которую показывает плата.
 # Измени правила и оформление для собственного проекта.
 for round_number in range(5):
+    main.number(score, "#2563eb")
+    sleep(0.5)
     main.clear()
-    scoreboard.number(score, "#2563eb")
     while main.button("A") or main.button("B"):
         sleep(0.02)
     sleep(random.uniform(0.5, 1.5))
@@ -221,7 +222,6 @@ for round_number in range(5):
         main.text("♥", "#22c55e")
     else:
         main.text("X", "#ef4444")
-    scoreboard.number(score, "#2563eb")
     sleep(0.7)
 
 main.scroll("СЧЁТ " + str(score), speed=0.08)
@@ -244,5 +244,8 @@ with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=6) as package
     package.writestr('ilboard/ILBOARD_SYNTAX.md', syntax)
     for file in sorted(example_dir.glob('*.ilpy')):
         package.write(file, 'ilboard/examples/' + file.name)
+    for file in (root / 'materials/projects').glob('*'):
+        if file.is_file():
+            package.write(file, 'ilboard/projects/' + file.name)
     package.writestr('ilboard/START.cmd', starter.encode('ascii'))
 print(f'{archive}: {archive.stat().st_size:,} bytes; {len(examples)} examples')

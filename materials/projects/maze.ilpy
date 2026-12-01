@@ -1,0 +1,49 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Лабиринт
+# A — поворот · B — шаг
+import random
+
+n = main.size
+maze = [[1 for x in range(n)] for y in range(n)]
+stack = [(1, 1)]
+maze[1][1] = 0
+
+while stack:
+    x, y = stack[-1]
+    options = [(dx, dy) for dx, dy in [(2, 0), (-2, 0), (0, 2), (0, -2)]
+               if 0 < x + dx < n - 1 and 0 < y + dy < n - 1 and maze[y + dy][x + dx]]
+    if options:
+        dx, dy = random.choice(options)
+        maze[y + dy // 2][x + dx // 2] = 0
+        maze[y + dy][x + dx] = 0
+        stack.append((x + dx, y + dy))
+    else:
+        stack.pop()
+
+x = y = 1
+last = n - 2 if n % 2 else n - 3
+heading = 0
+directions = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+was_a = was_b = False
+
+while (x, y) != (last, last):
+    a, b = main.button("A"), main.button("B")
+    if a and not was_a:
+        heading = (heading + 1) % 4
+    dx, dy = directions[heading]
+    if b and not was_b and 0 <= x + dx < n and 0 <= y + dy < n and not maze[y + dy][x + dx]:
+        x, y = x + dx, y + dy
+    was_a, was_b = a, b
+    main.show(["".join(str(cell) for cell in row) for row in maze], "#2563eb")
+    main.pixel(last, last, "#f59e0b")
+    if 0 <= x + dx < n and 0 <= y + dy < n and not maze[y + dy][x + dx]:
+        main.pixel(x + dx, y + dy, "#06b6d4")
+    main.pixel(x, y, "#ffffff")
+    sleep(0.04)
+
+main.scroll("ВЫХОД!", "#22c55e")

@@ -1,0 +1,28 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Цифровой дождь
+# Свет — скорость дождя
+import random
+
+n = main.size
+heads = [random.randrange(-n, n) for x in range(n)]
+speeds = [random.choice([1, 2, 3]) for x in range(n)]
+frame = 0
+
+while True:
+    main.clear()
+    for x in range(n):
+        if frame % speeds[x] == 0:
+            heads[x] += 1
+        if heads[x] > n + 3:
+            heads[x] = random.randrange(-n, 0)
+        for tail, color in [(3, "#047857"), (2, "#059669"), (1, "#10b981"), (0, "#d1fae5")]:
+            y = heads[x] - tail
+            if 0 <= y < n:
+                main.pixel(x, y, color)
+    frame += 1
+    sleep(0.03 + (100 - main.light()) / 600)

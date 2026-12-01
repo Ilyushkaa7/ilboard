@@ -1,0 +1,23 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Осциллограф
+# Расстояние — частота · температура — амплитуда
+import math
+
+n = main.size
+phase = 0
+
+while True:
+    main.clear()
+    frequency = 0.5 + main.distance() / 50
+    amplitude = (n - 1) / 2 * (main.temperature() + 20) / 80
+    for x in range(n):
+        value = math.sin(x / n * math.pi * 2 * frequency + phase)
+        y = round((n - 1) / 2 + value * amplitude)
+        main.pixel(x, min(n - 1, max(0, y)), "#06b6d4")
+    phase += 0.22
+    sleep(0.04)

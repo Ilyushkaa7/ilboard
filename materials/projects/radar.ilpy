@@ -1,0 +1,30 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Радар
+# Расстояние — положение цели
+import math
+
+n = main.size
+center = (n - 1) / 2
+radius = max(1, center - 0.5)
+angle = 0
+
+while True:
+    main.clear()
+    for step in range(5):
+        theta = angle - step * 0.12
+        for distance in range(round(radius) + 1):
+            x = round(center + math.cos(theta) * distance)
+            y = round(center + math.sin(theta) * distance)
+            if 0 <= x < n and 0 <= y < n:
+                main.pixel(x, y, "#22c55e" if step == 0 else "#065f46")
+    target_radius = main.distance() / 200 * radius
+    tx = round(center + math.cos(0.8) * target_radius)
+    ty = round(center + math.sin(0.8) * target_radius)
+    main.pixel(tx, ty, "#f59e0b")
+    angle += 0.18
+    sleep(0.03)

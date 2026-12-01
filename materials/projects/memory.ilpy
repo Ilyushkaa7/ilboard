@@ -1,0 +1,39 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Запомни сигнал
+# A/B — повторить последовательность
+import random
+import time
+
+sequence = []
+correct = True
+
+while correct:
+    sequence.append(random.choice(["A", "B"]))
+    main.number(len(sequence), "#22c55e")
+    sleep(0.7)
+    for key in sequence:
+        main.text(key, "#2563eb" if key == "A" else "Burgundy")
+        sleep(0.5)
+        main.clear()
+        sleep(0.2)
+    for expected in sequence:
+        while main.button("A") or main.button("B"):
+            sleep(0.02)
+        start = time.monotonic()
+        while not main.button("A") and not main.button("B") and time.monotonic() - start < 6:
+            sleep(0.02)
+        pressed = "A" if main.button("A") else "B" if main.button("B") else None
+        if pressed != expected:
+            correct = False
+            break
+        main.icon("check", "#22c55e")
+        sleep(0.2)
+    sleep(0.5)
+
+main.icon("cross", "Burgundy")
+print("Запомнено сигналов:", len(sequence) - 1)

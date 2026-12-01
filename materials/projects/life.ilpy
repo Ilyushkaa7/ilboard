@@ -1,0 +1,32 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Жизнь клеток
+# A — новая колония · B — пауза
+import random
+
+n = main.size
+cells = {(x, y) for y in range(n) for x in range(n) if random.random() < 0.3}
+paused = False
+was_a = was_b = False
+
+def neighbors(x, y):
+    return sum(((x + dx) % n, (y + dy) % n) in cells
+               for dx in [-1, 0, 1] for dy in [-1, 0, 1]
+               if (dx, dy) != (0, 0))
+
+while True:
+    a, b = main.button("A"), main.button("B")
+    if a and not was_a:
+        cells = {(x, y) for y in range(n) for x in range(n) if random.random() < 0.3}
+    if b and not was_b:
+        paused = not paused
+    was_a, was_b = a, b
+    main.show(["".join("1" if (x, y) in cells else "0" for x in range(n)) for y in range(n)], "#22c55e")
+    sleep(0.18)
+    if not paused:
+        cells = {(x, y) for y in range(n) for x in range(n)
+                 if neighbors(x, y) == 3 or ((x, y) in cells and neighbors(x, y) == 2)}

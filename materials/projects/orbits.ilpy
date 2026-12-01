@@ -1,0 +1,27 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Маленькая система
+# Расстояние — размер орбит
+import math
+
+n = main.size
+center = (n - 1) / 2
+angle = 0
+
+while True:
+    main.clear()
+    radius = max(1, (n - 2) / 2 * (0.25 + main.distance() / 270))
+    radius = min(radius, (n - 1) / 2)
+    for speed, fraction, color in [(1, 1, "#2563eb"), (-1.6, 0.55, "Burgundy")]:
+        for tail in range(4):
+            theta = angle * speed - tail * 0.15
+            x = round(center + math.cos(theta) * radius * fraction)
+            y = round(center + math.sin(theta) * radius * fraction)
+            main.pixel(x, y, color)
+    main.pixel(round(center), round(center), "#fbbf24")
+    angle += 0.12
+    sleep(0.04)

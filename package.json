@@ -1,0 +1,26 @@
+{
+  "name": "ilboard",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Python LED board classroom simulator",
+  "scripts": {
+    "build:editor": "esbuild src/editor.js --bundle --format=esm --minify --legal-comments=external --outfile=dist/vendor/editor.js && node scripts/editor-licenses.mjs",
+    "test:editor": "node --test tests/editor.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "export:projects": "node scripts/export-projects.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

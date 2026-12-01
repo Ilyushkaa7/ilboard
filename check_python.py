@@ -47,20 +47,15 @@ assert b.get_pixel(9, 9) is None
     assert pixels[20] and pixels[24], '5x5 A must retain both sides'
     await check('''from ilboard import Board, sleep
 a = Board("main", size=5)
-b = Board("second", size=20)
-c = Board("third")
-d = Board("fourth")
+same = Board("main")
 a.text("А", "red")
-b.text("Б", "blue")
-c.number(3)
-d.text("Г")
-assert a.size == 5 and b.size == 20
+assert a.size == same.size == 5
 try:
-    Board("fifth")
-    assert False, 'must reject fifth board'
+    Board("other")
+    assert False, 'must reject another board'
 except ValueError:
     pass
-for size in (4, 21, 5.5):
+for size in (4, 21, 5.5, True):
     try:
         a.resize(size)
         assert False, 'must reject invalid size'
@@ -72,7 +67,31 @@ try:
 except ValueError:
     pass
 ''')
-    print('PASS four independent boards and bounds')
+    assert len(scope['_boards']) == 1
+    print('PASS single-board isolation and bounds')
+    await check('''from ilboard import Board
+b = Board("main", size=10)
+b.fill("Burgundy")
+assert b.get_pixel(0, 0) == '#800020'
+b.color(" burgundy ")
+b.pixel(2, 2)
+assert b.get_pixel(2, 2) == '#800020'
+for invalid in [float('nan'), float('inf')]:
+    try:
+        b.brightness(invalid)
+        assert False
+    except ValueError:
+        pass
+''')
+    for name in scope['ICONS']:
+        await check(f'from ilboard import Board\nBoard("main").icon({name!r}, "Burgundy", scale=2)')
+        assert any(scope['_boards']['main']['pixels']), name
+    try:
+        scope['configure'](json.dumps([{'name':'main','size':10},{'name':'other','size':10}]))
+        assert False, 'must reject a multi-board worker configuration'
+    except ValueError:
+        pass
+    print('PASS Burgundy, finite brightness and all 54 scaled icons')
     await check('''from ilboard import Board, sleep
 def double(x):
     return x * 2
@@ -103,6 +122,11 @@ b.scroll("А1", speed=0.001)
     except asyncio.CancelledError:
         pass
     print('PASS infinite loop yields and can be cancelled')
+    reported = await scope['execute_reported']('from ilboard import Board\nmain = Board("main")\nmain.pixel(999, 0)')
+    assert reported is False
+    assert events[-1]['type'] == 'ValueError' and events[-1]['line'] == 3
+    assert events[-1]['detail'] and events[-1]['technical']
+    print('PASS structured errors identify the student line')
     lessons = sorted((root / 'materials/examples').glob('*.ilpy'))
     for lesson in lessons:
         scope['configure'](json.dumps([{'name': 'main', 'size': 10}]))
@@ -113,5 +137,20 @@ b.scroll("А1", speed=0.001)
             pass
         assert events, f'{lesson.name}: no board commands'
     print(f'PASS all {len(lessons)} teaching examples start and update boards')
+    async def fast_tick():
+        await asyncio.sleep(0)
+    scope['_ilboard_tick'] = fast_tick
+    projects = sorted((root / 'materials/projects').glob('*.ilpy'))
+    for size in (5, 10, 20):
+        for project in projects:
+            scope['configure'](json.dumps([{'name':'main','size':size}]))
+            events.clear()
+            code=project.read_text(encoding='utf-8').replace('size=10)',f'size={size})')
+            try:
+                await asyncio.wait_for(scope['execute'](code),timeout=0.15)
+            except asyncio.TimeoutError:
+                pass
+            assert len(events)>=3, f'{project.name} at {size}: no project frame'
+    print(f'PASS all {len(projects)} projects at 5x5, 10x10 and 20x20')
 
 asyncio.run(main())

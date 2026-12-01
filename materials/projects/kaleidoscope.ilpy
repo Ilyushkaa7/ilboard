@@ -1,0 +1,26 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Калейдоскоп
+# A — палитра · B — чистый лист
+import random
+
+n = main.size
+colors = ["Burgundy", "#2563eb", "#ec4899", "#f59e0b", "#22c55e"]
+color = 0
+was_a = False
+
+while True:
+    a = main.button("A")
+    if a and not was_a:
+        color = (color + 1) % len(colors)
+    was_a = a
+    if main.button("B"):
+        main.clear()
+    x, y = random.randrange((n + 1) // 2), random.randrange((n + 1) // 2)
+    for px, py in [(x, y), (n - 1 - x, y), (x, n - 1 - y), (n - 1 - x, n - 1 - y)]:
+        main.pixel(px, py, colors[color])
+    sleep(0.12)

@@ -1,0 +1,31 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Пиксельный блокнот
+# A — курсор · B — рисовать · A+B — очистить
+n = main.size
+canvas = set()
+cursor = 0
+blink = 0
+was_a = was_b = False
+
+while True:
+    a, b = main.button("A"), main.button("B")
+    if a and b:
+        canvas.clear()
+    elif a and not was_a:
+        cursor = (cursor + 1) % (n * n)
+    elif b and not was_b:
+        if cursor in canvas:
+            canvas.remove(cursor)
+        else:
+            canvas.add(cursor)
+    was_a, was_b = a, b
+    main.show(["".join("1" if y * n + x in canvas else "0" for x in range(n)) for y in range(n)], "Burgundy")
+    if blink % 10 < 6:
+        main.pixel(cursor % n, cursor // n, "#ffffff")
+    blink += 1
+    sleep(0.05)

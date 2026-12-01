@@ -1,0 +1,34 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Свои созвездия
+# A — новое небо · B — соединить звёзды
+import random
+import math
+
+n = main.size
+stars = random.sample(range(n * n), min(n, 12))
+frame = 0
+was_a = False
+
+while True:
+    a = main.button("A")
+    if a and not was_a:
+        stars = random.sample(range(n * n), min(n, 12))
+    was_a = a
+    main.clear()
+    if main.button("B"):
+        for first, second in zip(stars, stars[1:]):
+            x1, y1 = first % n, first // n
+            x2, y2 = second % n, second // n
+            steps = max(abs(x2 - x1), abs(y2 - y1), 1)
+            for step in range(steps + 1):
+                main.pixel(round(x1 + (x2 - x1) * step / steps), round(y1 + (y2 - y1) * step / steps), "#2563eb")
+    for i, star in enumerate(stars):
+        light = round(140 + 110 * math.sin(frame * 0.13 + i * 1.7))
+        main.pixel(star % n, star // n, (light, light, 255))
+    frame += 1
+    sleep(0.05)

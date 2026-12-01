@@ -4,6 +4,7 @@ import asyncio
 import json
 import ast
 import math
+import traceback
 from js import bridge, read_input
 
 FONT = {}
@@ -402,7 +403,7 @@ def _color(value):
     if isinstance(value, (tuple, list)) and len(value) == 3:
         return '#%02x%02x%02x' % tuple(max(0, min(255, int(c))) for c in value)
     if isinstance(value, str) and len(value) <= 64:
-        return value
+        return '#800020' if value.strip().casefold() == 'burgundy' else value.strip()
     raise ValueError('Цвет: имя, HEX или (R, G, B)')
 
 class Board:
@@ -410,11 +411,12 @@ class Board:
         name = str(name).strip()
         if not name or len(name) > 24:
             raise ValueError('Имя платы: от 1 до 24 символов')
-        if size is not None and (not isinstance(size, int) or not 5 <= size <= 20):
+        if size is not None and (type(size) is not int or not 5 <= size <= 20):
             raise ValueError('Размер матрицы: целое число от 5 до 20')
         if name not in _boards:
-            if len(_boards) >= 4:
-                raise ValueError('В проекте может быть не больше четырёх плат')
+            if _boards:
+                current = next(iter(_boards))
+                raise ValueError(f'Доступна одна плата: "{current}". Другие платы отключены.')
             _boards[name] = dict(size=size or 10, pixels=[None] * ((size or 10) ** 2), color='#2563eb', brightness=100)
             emit('create', name=name, size=size or 10)
         self.name = name
@@ -438,14 +440,14 @@ class Board:
         return self.size
 
     def resize(self, size):
-        if not isinstance(size, int) or not 5 <= size <= 20:
+        if type(size) is not int or not 5 <= size <= 20:
             raise ValueError('Размер матрицы: целое число от 5 до 20')
         self._state['size'] = size
         self._state['pixels'] = [None] * (size * size)
         emit('resize', name=self.name, size=size)
 
     def pixel(self, x, y, color=None):
-        if not isinstance(x, int) or not isinstance(y, int):
+        if type(x) is not int or type(y) is not int:
             raise TypeError('Координаты светодиода должны быть целыми числами')
         if not (0 <= x < self.size and 0 <= y < self.size):
             raise ValueError(f'Координаты для этой платы: от 0 до {self.size - 1}')
@@ -456,6 +458,8 @@ class Board:
     set_pixel = pixel
 
     def get_pixel(self, x, y):
+        if type(x) is not int or type(y) is not int:
+            raise TypeError('Координаты светодиода должны быть целыми числами')
         if not (0 <= x < self.size and 0 <= y < self.size):
             raise ValueError('Светодиод за пределами матрицы')
         return self._state['pixels'][y * self.size + x]
@@ -473,7 +477,10 @@ class Board:
         emit('fill', name=self.name, color=None)
 
     def brightness(self, value):
-        value = max(0, min(100, float(value)))
+        value = float(value)
+        if not math.isfinite(value):
+            raise ValueError('Яркость должна быть конечным числом от 0 до 100')
+        value = max(0, min(100, value))
         self._state['brightness'] = value
         emit('brightness', name=self.name, value=value)
 
@@ -503,7 +510,7 @@ class Board:
         if name not in ICONS:
             raise ValueError(f'Неизвестная иконка: {name}')
 
-        if not isinstance(scale, int) or scale < 1:
+        if type(scale) is not int or scale < 1:
             raise ValueError('Масштаб должен быть целым числом от 1')
 
         rows = ICONS[name]
@@ -598,8 +605,11 @@ sys.modules['ilboard'] = ilboard
 
 def configure(config):
     global _boards
+    boards = json.loads(config)
+    if not isinstance(boards, list) or len(boards) != 1:
+        raise ValueError('В этой версии доступна только одна плата')
     _boards = {}
-    for b in json.loads(config):
+    for b in boards:
         _boards[b['name']] = dict(size=b['size'], pixels=b.get('pixels', [None] * (b['size'] ** 2)), color='#2563eb', brightness=b.get('brightness', 100))
 
 class Cooperative(ast.NodeTransformer):
@@ -681,3 +691,18 @@ async def execute(source):
             await result
     finally:
         sys.modules['time'].sleep = original_sleep
+
+async def execute_reported(source):
+    try:
+        await execute(source)
+        return True
+    except Exception as error:
+        frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename == 'main.ilpy']
+        line = getattr(error, 'lineno', None) or (frames[-1].lineno if frames else None)
+        bridge('error', json.dumps({
+            'type': type(error).__name__,
+            'detail': str(error),
+            'line': line,
+            'technical': ''.join(traceback.format_exception(error))[-6000:],
+        }))
+        return False

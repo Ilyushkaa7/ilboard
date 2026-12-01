@@ -1,0 +1,30 @@
+from ilboard import Board, sleep
+
+main = Board("main", size=10)
+main.brightness(100)
+main.clear()
+
+# Стая светлячков
+# A — собрать в центре · B — рассеять
+import random
+import math
+
+n = main.size
+flies = [[random.randrange(n), random.randrange(n)] for i in range(min(n, 9))]
+frame = 0
+
+while True:
+    main.clear()
+    for i, fly in enumerate(flies):
+        if main.button("B"):
+            fly[0], fly[1] = random.randrange(n), random.randrange(n)
+        elif main.button("A"):
+            fly[0] += 1 if fly[0] < n // 2 else -1 if fly[0] > n // 2 else 0
+            fly[1] += 1 if fly[1] < n // 2 else -1 if fly[1] > n // 2 else 0
+        elif frame % 3 == 0:
+            fly[0] = (fly[0] + random.choice([-1, 0, 1])) % n
+            fly[1] = (fly[1] + random.choice([-1, 0, 1])) % n
+        glow = round(80 + 175 * (math.sin(frame * 0.15 + i) + 1) / 2)
+        main.pixel(fly[0], fly[1], (glow // 2, glow, 30))
+    frame += 1
+    sleep(0.08)
